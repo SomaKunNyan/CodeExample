@@ -1,0 +1,11 @@
+[Unit]
+Description=Запуск сбора цен Aeroflot каждые 6 часов
+
+[Timer]
+# Каждые 6 часов + сразу после загрузки; разброс, чтобы не бить в одну секунду.
+OnCalendar=*-*-* 00/6:00:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

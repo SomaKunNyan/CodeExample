@@ -1,0 +1,11 @@
+[Unit]
+Description=Сбор минимальной цены Aeroflot и отправка в Zabbix
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Отредактируйте пути под своё окружение:
+WorkingDirectory=/opt/aeroflot-zabbix
+ExecStart=/opt/aeroflot-zabbix/.venv/bin/python -m aeroflot_zabbix.cli --config /opt/aeroflot-zabbix/config.json -v
+User=zabbix

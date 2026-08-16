@@ -1,0 +1,43 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: e29e2e727b114d8ba066e494f4d5c8ea
+      name: Templates/Custom
+  templates:
+    - uuid: cb1cd8dda4414164a4e91b12ab8c9680
+      template: 'Aeroflot Min Price'
+      name: 'Aeroflot Min Price'
+      description: |
+        Мониторинг минимальной цены авиабилетов Aeroflot по направлениям и датам.
+        Значения приходят от скрипта aeroflot-zabbix через Zabbix trapper.
+        Ключ элемента: aeroflot.minprice[<ORIGIN>,<DEST>,<YYYY-MM-DD>]
+        Формат значения совпадает с key_prefix и routes из config.json.
+        Добавьте по одному элементу на каждое отслеживаемое направление.
+      groups:
+        - name: Templates/Custom
+      items:
+        - uuid: 56d28c5ffbcb45f7be5383d33dad452d
+          name: 'Мин. цена SVO-LED 2026-09-01'
+          type: TRAP
+          key: 'aeroflot.minprice[SVO,LED,2026-09-01]'
+          value_type: FLOAT
+          units: RUB
+          description: 'Минимальная цена билета SVO→LED на 2026-09-01.'
+          triggers:
+            - uuid: 723199fa2508476087f8916717e47eb8
+              expression: 'last(/Aeroflot Min Price/aeroflot.minprice[SVO,LED,2026-09-01])<8000'
+              name: 'Дешёвый билет SVO-LED на 2026-09-01 (< 8000 RUB)'
+              priority: WARNING
+              description: 'Сработает, когда минимальная цена опустится ниже порога.'
+            - uuid: 3f13bc293c9d49e48e55a5fca62b0455
+              expression: 'nodata(/Aeroflot Min Price/aeroflot.minprice[SVO,LED,2026-09-01],2h)=1'
+              name: 'Нет данных о цене SVO-LED 2026-09-01 более 2 часов'
+              priority: INFO
+              description: 'Скрипт не присылает данные — проверьте cron/сбор цены.'
+        - uuid: c0caa4b61fe04ebf8dcb1c786f746334
+          name: 'Мин. цена SVO-AER 2026-09-05'
+          type: TRAP
+          key: 'aeroflot.minprice[SVO,AER,2026-09-05]'
+          value_type: FLOAT
+          units: RUB
+          description: 'Минимальная цена билета SVO→AER на 2026-09-05.'

@@ -1,0 +1,7 @@
+# HTTP-провайдер
+requests>=2.31
+
+# Browser-провайдер (запасной, для обхода анти-бота Qrator).
+# Опционально: нужен только если provider/provider_fallback = "browser".
+# После установки выполнить: playwright install chromium
+playwright>=1.40
