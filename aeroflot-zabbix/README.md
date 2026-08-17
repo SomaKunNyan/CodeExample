@@ -92,7 +92,49 @@ cp config.example.json config.json
 2. Через DevTools (иконка «выбрать элемент») найдите CSS-селектор блока с ценой
    и впишите в `browser.price_selector` (по умолчанию `[class*=price]`).
 
-## Настройка на стороне Zabbix 7.4
+## Быстрый старт в Docker (Debian 13 + Zabbix 7.4 + приложение)
+
+Готовый стек `docker-compose.yml`: PostgreSQL, **Zabbix 7.4** (server + web) и
+контейнер-сборщик на **Debian 13** (Python + Chromium/Playwright). Сборщик сам
+создаёт в Zabbix хост и trapper-элементы через API и периодически шлёт цены.
+
+```bash
+cd aeroflot-zabbix
+cp .env.example .env                       # при желании поправьте пароли/интервал
+# отредактируйте маршрут/направление в config.docker.example.json
+docker compose up -d --build
+```
+
+Что произойдёт:
+
+1. Поднимутся БД, Zabbix server (порт **10051**) и веб (порт **8080**).
+2. Контейнер `aeroflot-collector` дождётся Zabbix API, **создаст** группу
+   `Aeroflot`, хост `aeroflot-prices` и trapper-элементы под маршруты из конфига.
+3. Начнёт собирать минимальную цену и слать в Zabbix каждые `INTERVAL_SECONDS`
+   (по умолчанию 6 часов).
+
+Проверка:
+
+```bash
+docker compose logs -f aeroflot-collector   # видно сбор цены и 'processed: N; failed: 0'
+```
+
+Веб-интерфейс: <http://localhost:8080>, логин **Admin** / пароль **zabbix**.
+Значения — в *Monitoring → Latest data* (хост `aeroflot-prices`).
+Разовый прогон вручную: `docker compose exec aeroflot-collector python -m aeroflot_zabbix.cli --config /app/config.json --dry-run -v`.
+
+Полезное:
+- Свой маршрут/направление — правьте `config.docker.example.json` (он монтируется
+  в контейнер) и `docker compose restart aeroflot-collector`.
+- Сменили пароль Admin в вебе — обновите `ZBX_ADMIN_PASSWORD` в `.env`.
+- Тег образа Zabbix `debian-7.4-latest` при недоступности замените в
+  `docker-compose.yml` на `ubuntu-7.4-latest` или `alpine-7.4-latest`.
+
+> Сборщику для браузерного провайдера нужен доступ в интернет к `aeroflot.ru`
+> с хоста Docker. Проверьте `browser.price_selector` в конфиге под текущую
+> вёрстку (см. раздел про `browser`-провайдер).
+
+## Настройка на стороне Zabbix 7.4 (вручную, без Docker)
 
 1. **Импортируйте шаблон**: *Data collection → Templates → Import* → выберите
    `zabbix_template.yaml`. В нём — trapper-элементы и триггеры-примеры
