@@ -1,0 +1,44 @@
+{
+  "provider": "http",
+  "provider_fallback": "browser",
+
+  "zabbix": {
+    "server": "127.0.0.1",
+    "port": 10051,
+    "host": "aeroflot-prices",
+    "key_prefix": "aeroflot.minprice",
+    "timeout": 10.0
+  },
+
+  "routes": [
+    { "origin": "SVO", "destination": "LED", "depart_date": "2026-09-01", "currency": "RUB", "adults": 1 },
+    { "origin": "SVO", "destination": "AER", "depart_date": "2026-09-05", "currency": "RUB", "adults": 1 }
+  ],
+
+  "http": {
+    "url": "https://www.aeroflot.ru/PASTE_REAL_ENDPOINT_FROM_DEVTOOLS",
+    "method": "GET",
+    "date_format": "%Y-%m-%d",
+    "params": {
+      "from": "${origin}",
+      "to": "${destination}",
+      "date": "${depart_date}",
+      "adults": "${adults}",
+      "currency": "${currency}"
+    },
+    "headers": {
+      "Cookie": "PASTE_COOKIES_IF_REQUIRED"
+    },
+    "price_keys": ["price", "amount", "total", "fare", "minPrice"],
+    "timeout": 20.0
+  },
+
+  "browser": {
+    "url": "https://www.aeroflot.ru/sb/app/ru-ru#/search/${origin}.${destination}.${depart_date}/1-0-0/economy",
+    "date_format": "%d.%m.%Y",
+    "price_selector": "[class*=price]",
+    "wait_selector": "[class*=price]",
+    "headless": true,
+    "timeout_ms": 45000
+  }
+}

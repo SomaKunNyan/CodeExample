@@ -1,0 +1,31 @@
+{
+  "provider": "browser",
+  "provider_fallback": null,
+
+  "zabbix": {
+    "server": "zabbix-server",
+    "port": 10051,
+    "host": "aeroflot-prices",
+    "key_prefix": "aeroflot.minprice"
+  },
+
+  "routes": [
+    {
+      "origin": "LED",
+      "destination": "ALA",
+      "depart_date": "2026-12-25",
+      "return_date": "2027-01-04",
+      "adults": 1,
+      "currency": "RUB"
+    }
+  ],
+
+  "browser": {
+    "url": "https://www.aeroflot.ru/ru-ru/sb/search?adults=${adults}&infants=0&children=0&childrenfrgn=0&childrenaward=0&cabin=economy&routes=${origin}.${depart_date}.${destination}-${destination}.${return_date}.${origin}",
+    "date_format": "%Y%m%d",
+    "price_selector": "[class*=price]",
+    "wait_selector": "[class*=price]",
+    "headless": true,
+    "timeout_ms": 60000
+  }
+}
